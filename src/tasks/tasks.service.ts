@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ITask } from './taks.model';
+import { ITask, TaskStatus } from './taks.model';
 import { CreateTaskDto } from './create-taks.dto';
 import { randomUUID } from 'node:crypto';
 
@@ -16,11 +16,11 @@ export class TasksService {
     }
 
     create(createTaskDto: CreateTaskDto): ITask  {
-        const task: ITask = {
+        const newTask: ITask = {
             id: randomUUID(),
             ...createTaskDto,
         }
-        this.tasks.push(task);
-        return task;
+        this.tasks.push(newTask);
+        return newTask;
     }
 }
