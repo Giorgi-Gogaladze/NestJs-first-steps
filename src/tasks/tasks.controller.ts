@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { ITask } from './taks.model';
 import { CreateTaskDto } from './create-taks.dto';
@@ -25,6 +25,7 @@ export class TasksController {
         
     }
 
+    
     @Patch('/:id/status')
     public updateTaskStatus(
         @Param() params: FindOneParams,
@@ -33,6 +34,13 @@ export class TasksController {
         const task = this.findOneOrFail(params.id);
         task.status = body.status;
         return task;
+    }
+    
+    @Delete('/:id')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    public deleteTask(@Param() params:FindOneParams): void {
+        const task = this.findOneOrFail(params.id);
+        this.tasksService.deleteTask(params.id);
     }
     
     private findOneOrFail(id: string) : ITask {
