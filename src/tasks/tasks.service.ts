@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ITask, TaskStatus } from './taks.model';
 import { CreateTaskDto } from './create-taks.dto';
 import { randomUUID } from 'node:crypto';
+import { UpdateTaskDto } from './update-task.dto';
 
 @Injectable()
 export class TasksService {
@@ -23,8 +24,12 @@ export class TasksService {
         this.tasks.push(newTask);
         return newTask;
     }
+    updateTask(task: ITask, updateTaskDto: UpdateTaskDto){
+        Object.assign(task, updateTaskDto);
+        return task
+    }
 
-    deleteTask(id: string): void{
-        this.tasks = this.tasks.filter((task) => task.id !== id);
+    deleteTask(task: ITask): void{
+        this.tasks = this.tasks.filter((filteredTask) => filteredTask.id !== task.id);
     }
 }
