@@ -1,9 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import type { ITask } from './taks.model';
 import { CreateTaskDto } from './create-taks.dto';
 import { FindOneParams } from './find-one.params';
 import { UpdateTaskDto } from './update-task.dto';
+import { WrongTaskStatusException } from './exceptions/wrong-task-status.exception';
+import { error } from 'console';
 
 @Controller('tasks')
 export class TasksController {
@@ -25,23 +27,20 @@ export class TasksController {
         
     }
 
-    /* @Patch('/:id/status')
-    public updateTaskStatus(
-        @Param() params: FindOneParams,
-        @Body() body: UpdateTaskStatusDto,
-    ): ITask | undefined { 
-        const task = this.findOneOrFail(params.id);
-        task.status = body.status;
-        return task;
-    } */
-
-        @Patch('/:id')
+    @Patch('/:id')
     public updateTask(
         @Param() params: FindOneParams,
         @Body() updateTaskDto: UpdateTaskDto,
-    ): ITask  { 
+    ): ITask   { 
         const task = this.findOneOrFail(params.id);
-        return this.tasksService.updateTask(task, updateTaskDto) 
+        try{
+         return this.tasksService.updateTask(task, updateTaskDto)
+        }catch(error){
+            if(error instanceof WrongTaskStatusException){
+                throw new BadRequestException(error.message)
+            }
+        }
+        throw error;
     }
     
     @Delete('/:id')
