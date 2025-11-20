@@ -1,5 +1,6 @@
-import { IsEnum, IsNotEmpty, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsString, IsUUID, isUUID } from "class-validator";
 import { TaskStatus } from "./taks.model";
+import { UUID } from "crypto";
 
 export class CreateTaskDto {
     @IsNotEmpty()
@@ -13,4 +14,8 @@ export class CreateTaskDto {
     @IsNotEmpty()
     @IsEnum(TaskStatus)
     status: TaskStatus;
+
+    @IsNotEmpty()
+    @IsUUID()
+    userId: string;
 }
