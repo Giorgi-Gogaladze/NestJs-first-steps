@@ -34,6 +34,8 @@ export class Task{
     @ManyToOne(() => User, (user) => user.tasks, {nullable: false})
     user: User;
 
-    @OneToMany(() => TaskLabel, (labels) => labels.task)
+    @OneToMany(() => TaskLabel, (labels) => labels.task, {
+        cascade: true,
+    })
     labels: TaskLabel[]
 }

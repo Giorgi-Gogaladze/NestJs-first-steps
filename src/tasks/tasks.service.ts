@@ -16,11 +16,17 @@ export class TasksService {
     ){}
 
     public async findAll(): Promise<Task[]>{
-        return this.tasksRepository.find();
+        return this.tasksRepository.find({
+            relations: ['labels']
+        });
     }
 
     public async findOne(id: string): Promise<Task | null>{
-        return this.tasksRepository.findOneBy({id});
+        return this.tasksRepository.findOne(
+            {
+                where: { id },
+                relations: ['labels']
+        });
     }
 
     public async createTask(createTaskDto: CreateTaskDto): Promise<Task>  {
