@@ -73,7 +73,14 @@ export class TasksController {
         }
         return task
     }
-    
+
+    @Delete('/:id/labels')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    public async deleteTaskLabels(@Param() params: FindOneParams): Promise<void>{
+        const task = await this.findOneOrFail(params.id)
+
+        await this.tasksService.deleteTaskLabels(task.id)
+    }
 
 
 }

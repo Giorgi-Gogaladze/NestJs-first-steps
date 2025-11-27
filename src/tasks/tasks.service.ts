@@ -77,7 +77,7 @@ export class TasksService {
 
     
     public async deleteTask(task: Task): Promise<void> {
-        await this.tasksRepository.delete(task)
+        await this.tasksRepository.remove(task)
     }
 
 
@@ -96,6 +96,10 @@ export class TasksService {
     private getUniqueLabels (labelDtos: CreateTaskLabelDto[]): CreateTaskLabelDto[] {
         const uniqieNames = [...new Set(labelDtos.map((label) => label.name))];
         return uniqieNames.map((name) => ({name}));
+    }
+
+    public async deleteTaskLabels(taskId: string): Promise<void>{
+        await this.labelsRepository.delete({taskId})
     }
 
 }
