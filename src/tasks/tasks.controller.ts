@@ -6,6 +6,7 @@ import { UpdateTaskDto } from './update-task.dto';
 import { WrongTaskStatusException } from './exceptions/wrong-task-status.exception';
 import { error } from 'console';
 import { Task } from './task.entity';
+import { CreateTaskLabelDto } from './create-task-label.dto';
 
 @Controller('tasks')
 export class TasksController {
@@ -44,6 +45,17 @@ export class TasksController {
                 }
         }
         throw error;
+    }
+
+    @Post(':id/labels')
+    public async addLabels
+    (
+        @Param() {id}: FindOneParams,
+        @Body() labels: CreateTaskLabelDto[],
+    ): Promise<Task | null>{
+        const task = await this.findOneOrFail(id);
+        return await this.tasksService.addLabels(task, labels)
+        
     }
     
     @Delete('/:id')

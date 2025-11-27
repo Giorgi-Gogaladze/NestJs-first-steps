@@ -6,13 +6,18 @@ import { WrongTaskStatusException } from './exceptions/wrong-task-status.excepti
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './task.entity';
 import { Repository } from 'typeorm';
+import { CreateTaskLabelDto } from './create-task-label.dto';
+import { TaskLabel } from './task-label.entity';
 
 @Injectable()
 export class TasksService {
 
     constructor(
         @InjectRepository(Task)
-        private readonly tasksRepository: Repository<Task>
+        private readonly tasksRepository: Repository<Task>,
+
+        @InjectRepository(TaskLabel)
+        private readonly labelsRepository: Repository<TaskLabel>
     ){}
 
     public async findAll(): Promise<Task[]>{
@@ -30,6 +35,9 @@ export class TasksService {
     }
 
     public async createTask(createTaskDto: CreateTaskDto): Promise<Task>  {
+        if(createTaskDto.labels){
+            createTaskDto.labels = this.getUniqueLabels(createTaskDto.labels)
+        }
         return this.tasksRepository.save(createTaskDto);
     }
 
@@ -45,9 +53,33 @@ export class TasksService {
             throw new WrongTaskStatusException();
         }
 
+         if(updateTaskDto.labels){
+            updateTaskDto.labels = this.getUniqueLabels(updateTaskDto.labels)
+        }
+
         Object.assign(task, updateTaskDto);
         return await this.tasksRepository.save(task)
     }
+
+
+    public async addLabels(task: Task, labelDtos: CreateTaskLabelDto[]): Promise<Task | null>{
+        const names = new Set(task.labels.map((label) => (label.name)))
+       const labels = this.getUniqueLabels(labelDtos).filter((dto) => !names.has(dto.name)).map((label) => this.labelsRepository.create({
+            name: label.name,
+            task: task,      
+        }))
+       if(labelDtos.length){
+        await this.labelsRepository.save(labels);
+        return  this.findOne(task.id)
+       }
+       return task;
+    }
+
+    
+    public async deleteTask(task: Task): Promise<void> {
+        await this.tasksRepository.delete(task)
+    }
+
 
     private isValidStatusTransition(
         currentStatus: TaskStatus,
@@ -61,7 +93,9 @@ export class TasksService {
         return statusOrder.indexOf(currentStatus) <= statusOrder.indexOf(newStatus)
     }
 
-    public async deleteTask(task: Task): Promise<void> {
-        await this.tasksRepository.delete(task)
+    private getUniqueLabels (labelDtos: CreateTaskLabelDto[]): CreateTaskLabelDto[] {
+        const uniqieNames = [...new Set(labelDtos.map((label) => label.name))];
+        return uniqieNames.map((name) => ({name}));
     }
+
 }
