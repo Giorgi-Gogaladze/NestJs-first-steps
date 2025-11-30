@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Patch, Post, Query } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './create-taks.dto';
 import { FindOneParams } from './find-one.params';
@@ -7,14 +7,18 @@ import { WrongTaskStatusException } from './exceptions/wrong-task-status.excepti
 import { error } from 'console';
 import { Task } from './task.entity';
 import { CreateTaskLabelDto } from './create-task-label.dto';
+import { FindTaskParams } from './find-task.params';
 
 @Controller('tasks')
 export class TasksController {
     constructor(private readonly tasksService:TasksService){};
     
     @Get()
-    public async findAll(): Promise<Task[]>{
-        return this.tasksService.findAll();
+    public async findAll
+    (
+        @Query() filters: FindTaskParams
+    ): Promise<Task[]>{
+        return this.tasksService.findAll(filters);
     }
     
     @Get('/:id')
@@ -76,11 +80,15 @@ export class TasksController {
 
     @Delete('/:id/labels')
     @HttpCode(HttpStatus.NO_CONTENT)
-    public async deleteTaskLabels(@Param() params: FindOneParams): Promise<void>{
-        const task = await this.findOneOrFail(params.id)
-
-        await this.tasksService.deleteTaskLabels(task.id)
+    async deleteLabels (
+        @Param() {id}: FindOneParams,
+        @Body() labelsName: string[]
+    ): Promise<void>{
+            const task = await this.findOneOrFail(id);
+            this.tasksService.deleteLabels(task, labelsName)
     }
+
+    
 
 
 }

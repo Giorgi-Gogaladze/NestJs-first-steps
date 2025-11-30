@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { TaskStatus } from './taks.model';
 import { CreateTaskDto } from './create-taks.dto';
 import { UpdateTaskDto } from './update-task.dto';
@@ -8,6 +8,7 @@ import { Task } from './task.entity';
 import { Repository } from 'typeorm';
 import { CreateTaskLabelDto } from './create-task-label.dto';
 import { TaskLabel } from './task-label.entity';
+import { FindTaskParams } from './find-task.params';
 
 @Injectable()
 export class TasksService {
@@ -20,10 +21,25 @@ export class TasksService {
         private readonly labelsRepository: Repository<TaskLabel>
     ){}
 
-    public async findAll(): Promise<Task[]>{
-        return this.tasksRepository.find({
-            relations: ['labels']
-        });
+    public async findAll(filters: FindTaskParams): Promise<Task[]>{
+        const {status} = filters;
+
+        if(!status){
+            return this.tasksRepository.find({
+                relations: ['labels'],
+            })
+        }
+
+        const tasks = await this.tasksRepository.find({
+            where: {status},
+            relations: ['labels'],
+        })
+
+        if(tasks.length === 0){
+            throw new NotFoundException(`No tasks found with status ${status}`)
+        }
+
+        return tasks;
     }
 
     public async findOne(id: string): Promise<Task | null>{
@@ -75,6 +91,10 @@ export class TasksService {
        return task;
     }
 
+    public async deleteLabels(task: Task, labelsToRemove: string[]): Promise<Task>{
+        task.labels = task.labels.filter((label) => !labelsToRemove.includes(label.name))
+        return await this.tasksRepository.save(task)
+    }
     
     public async deleteTask(task: Task): Promise<void> {
         await this.tasksRepository.remove(task)
@@ -98,8 +118,5 @@ export class TasksService {
         return uniqieNames.map((name) => ({name}));
     }
 
-    public async deleteTaskLabels(taskId: string): Promise<void>{
-        await this.labelsRepository.delete({taskId})
-    }
 
 }
