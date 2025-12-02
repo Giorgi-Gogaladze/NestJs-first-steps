@@ -5,7 +5,7 @@ import { UpdateTaskDto } from './update-task.dto';
 import { WrongTaskStatusException } from './exceptions/wrong-task-status.exception';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './task.entity';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Like, Repository } from 'typeorm';
 import { CreateTaskLabelDto } from './create-task-label.dto';
 import { TaskLabel } from './task-label.entity';
 import { FindTaskParams } from './find-task.params';
@@ -26,26 +26,23 @@ export class TasksService {
         filters: FindTaskParams,
         pagination: PaginationParams,
     ): Promise<[Task[], number]>{
-        const {status} = filters;
+        const where: FindOptionsWhere<Task> = {};
 
-        if(!status){
-            return this.tasksRepository.findAndCount({
-                relations: ['labels'],
-            }) as unknown as [Task[], number] 
+        if(filters.status){
+            where.status = filters.status;
         }
 
-        const [items, total] = await this.tasksRepository.findAndCount({
-            where: {status},
+        if(filters.search?.trim()){
+            where.title = Like(`%${filters.search}%`);
+            where.description = Like(`%${filters.search}%`);
+        }
+
+         return await this.tasksRepository.findAndCount({
+            where,
             relations: ['labels'],
             skip: pagination.offset,
-            take: pagination.limit,
+            take: pagination.limit, 
         })
-
-        if(items.length === 0){
-            throw new NotFoundException(`No tasks found with status ${status}`)
-        }
-
-        return [items, total];
 
     }
 
