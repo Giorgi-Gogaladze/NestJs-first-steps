@@ -26,7 +26,23 @@ export class TasksService {
         filters: FindTaskParams,
         pagination: PaginationParams,
     ): Promise<[Task[], number]>{
-        const where: FindOptionsWhere<Task> = {};
+        const query = this.tasksRepository.createQueryBuilder('task')
+        .leftJoinAndSelect('task.labels', 'labels');
+
+        if(filters.status){
+            query.andWhere('task.status = :status', {status: `${filters.status}`})
+        }
+
+        if(filters.search?.trim()){
+            query.andWhere('(task.title ILIKE :search OR task.description ILIKE :search)', {search: `%${filters.search}%`})
+        }
+
+        query.skip(pagination.offset).take(pagination.limit);
+
+        return await query.getManyAndCount();
+
+
+       /*  const where: FindOptionsWhere<Task> = {};
 
         if(filters.status){
             where.status = filters.status;
@@ -43,7 +59,7 @@ export class TasksService {
             skip: pagination.offset,
             take: pagination.limit, 
         })
-
+ */
     }
 
     public async findOne(id: string): Promise<Task | null>{
