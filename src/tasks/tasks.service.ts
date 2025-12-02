@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { CreateTaskLabelDto } from './create-task-label.dto';
 import { TaskLabel } from './task-label.entity';
 import { FindTaskParams } from './find-task.params';
+import { PaginationParams } from '../common/pagination.params';
 
 @Injectable()
 export class TasksService {
@@ -21,25 +22,31 @@ export class TasksService {
         private readonly labelsRepository: Repository<TaskLabel>
     ){}
 
-    public async findAll(filters: FindTaskParams): Promise<Task[]>{
+    public async findAll(
+        filters: FindTaskParams,
+        pagination: PaginationParams,
+    ): Promise<[Task[], number]>{
         const {status} = filters;
 
         if(!status){
-            return this.tasksRepository.find({
+            return this.tasksRepository.findAndCount({
                 relations: ['labels'],
-            })
+            }) as unknown as [Task[], number] 
         }
 
-        const tasks = await this.tasksRepository.find({
+        const [items, total] = await this.tasksRepository.findAndCount({
             where: {status},
             relations: ['labels'],
+            skip: pagination.offset,
+            take: pagination.limit,
         })
 
-        if(tasks.length === 0){
+        if(items.length === 0){
             throw new NotFoundException(`No tasks found with status ${status}`)
         }
 
-        return tasks;
+        return [items, total];
+
     }
 
     public async findOne(id: string): Promise<Task | null>{

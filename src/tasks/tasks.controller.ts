@@ -8,6 +8,8 @@ import { error } from 'console';
 import { Task } from './task.entity';
 import { CreateTaskLabelDto } from './create-task-label.dto';
 import { FindTaskParams } from './find-task.params';
+import { PaginationParams } from '../common/pagination.params';
+import { PaginationResponse } from '../common/pagination.response';
 
 @Controller('tasks')
 export class TasksController {
@@ -16,9 +18,19 @@ export class TasksController {
     @Get()
     public async findAll
     (
-        @Query() filters: FindTaskParams
-    ): Promise<Task[]>{
-        return this.tasksService.findAll(filters);
+        @Query() filters: FindTaskParams, 
+        @Query() pagination: PaginationParams,
+    ): Promise<PaginationResponse<Task>>
+    {
+        const [items, total] = await this.tasksService.findAll(filters, pagination);
+        return {
+            data: items,
+            metadata: {
+                total,
+                offset: pagination.offset,
+                limit: pagination.limit,
+            }
+        }
     }
     
     @Get('/:id')
