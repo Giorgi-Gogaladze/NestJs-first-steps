@@ -37,6 +37,10 @@ export class TasksService {
             query.andWhere('(task.title ILIKE :search OR task.description ILIKE :search)', {search: `%${filters.search}%`})
         }
 
+        if(filters.labels?.length){
+            query.andWhere('labels.name IN (:...labelNames)',{labelNames: filters.labels})
+        }
+
         query.skip(pagination.offset).take(pagination.limit);
 
         return await query.getManyAndCount();
