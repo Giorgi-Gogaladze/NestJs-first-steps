@@ -38,8 +38,16 @@ export class TasksService {
         }
 
         if(filters.labels?.length){
-            query.andWhere('labels.name IN (:...labelNames)',{labelNames: filters.labels})
-        }
+            const subquery = query.subQuery()
+            .select('labels.taskId')
+            .from('task_label', 'labels')
+            .where('labels.name IN (:...names)', {names: filters.labels})
+            .getQuery();
+
+            query.andWhere(`task.id IN ${subquery}`);
+
+/*             query.andWhere('labels.name IN (:...labelNames)',{labelNames: filters.labels})
+ */        }
 
         query.skip(pagination.offset).take(pagination.limit);
 
