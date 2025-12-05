@@ -45,9 +45,9 @@ export class TasksService {
             .getQuery();
 
             query.andWhere(`task.id IN ${subquery}`);
+        }
 
-/*             query.andWhere('labels.name IN (:...labelNames)',{labelNames: filters.labels})
- */        }
+        query.orderBy(`task.${filters.sortBy}`, filters.sortOrder)
 
         query.skip(pagination.offset).take(pagination.limit);
 
