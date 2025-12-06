@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { TaskStatus } from "./taks.model";
-import { User } from "../user/user.entity";
+import { User } from "../users/users.entity";
 import { TaskLabel } from "./task-label.entity";
 
 @Entity()

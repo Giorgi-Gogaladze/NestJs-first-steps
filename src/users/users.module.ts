@@ -1,0 +1,25 @@
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { User } from "./users.entity";
+import { JwtModule } from "@nestjs/jwt";
+import { TypedConfigService } from "../config/typed-config.service";
+import { AuthConfig } from "../config/auth.config";
+import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+
+@Module({
+    imports: [
+        TypeOrmModule.forFeature([User]),
+        JwtModule.registerAsync({
+            imports: [ConfigModule],
+            inject: [ConfigService],
+            useFactory: (config: TypedConfigService) => ({
+                secret: config.get<AuthConfig>('auth')?.jwt.secret ,
+                signOptions: {
+                    expiresIn: config.get<AuthConfig>('auth')?.jwt.expiresIn as any,
+                },
+            }),
+        }),
+    ],
+})
+
+export class UsersModule {}
