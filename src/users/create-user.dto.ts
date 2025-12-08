@@ -1,6 +1,6 @@
-import { IsEmail, IsNotEmpty, MinLength } from "class-validator";
+import { IsEmail, IsNotEmpty, Matches, MinLength } from "class-validator";
 
-export class createUserDto {
+export default class CreateUserDto {
     @IsEmail()
     email: string;
 
@@ -9,5 +9,14 @@ export class createUserDto {
 
     @IsNotEmpty()
     @MinLength(6)
+    @Matches(/[A-Z]/,
+        {message: 'password must contain at least one uppercase letter'}
+    )
+    @Matches(/[0-9]/ ,
+        {message: 'password must contain at least one number'}
+    )
+    @Matches(/[^A-Za-z0-9]/, 
+        {message: 'password must contain at least one special character'}
+    )
     password: string;
 }
