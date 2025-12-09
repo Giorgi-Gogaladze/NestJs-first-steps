@@ -7,6 +7,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { PasswordService } from './password/password.service';
 import { UserService } from './user/user.service';
+import { AuthService } from './auth/auth.service';
 
 @Module({
     imports: [
@@ -22,7 +23,7 @@ import { UserService } from './user/user.service';
             }),
         }),
     ],
-    providers: [PasswordService, UserService],
+    providers: [PasswordService, UserService, AuthService],
 })
 
 export class UsersModule {}
