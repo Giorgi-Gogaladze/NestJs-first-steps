@@ -5,6 +5,7 @@ import { TypedConfigService } from "../config/typed-config.service";
 import { AuthConfig } from "../config/auth.config";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { PasswordService } from './password/password.service';
 
 @Module({
     imports: [
@@ -20,6 +21,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
             }),
         }),
     ],
+    providers: [PasswordService],
 })
 
 export class UsersModule {}
