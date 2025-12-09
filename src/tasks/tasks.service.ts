@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { TaskStatus } from './taks.model';
 import { CreateTaskDto } from './create-taks.dto';
 import { UpdateTaskDto } from './update-task.dto';
 import { WrongTaskStatusException } from './exceptions/wrong-task-status.exception';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './task.entity';
-import { FindOptionsWhere, Like, Repository } from 'typeorm';
+import {Repository } from 'typeorm';
 import { CreateTaskLabelDto } from './create-task-label.dto';
 import { TaskLabel } from './task-label.entity';
 import { FindTaskParams } from './find-task.params';
