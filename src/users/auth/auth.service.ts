@@ -13,7 +13,7 @@ export class AuthService {
         private readonly passwordService: PasswordService,
     ){}
 
-    public async register(createUserDto: CreateUserDto){
+    public async register(createUserDto: CreateUserDto): Promise<User>{
         const existingUser = await this.userService.findOneByEmail(createUserDto.email);
         if(existingUser){
             throw new ConflictException('User with this email already exists');
