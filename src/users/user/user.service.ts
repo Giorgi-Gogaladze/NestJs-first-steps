@@ -19,10 +19,11 @@ export class UserService {
 
     public async createUser(createUserDto: CreateUserDto): Promise<User>{
         const hashedPassword = await this.passwordService.hash(createUserDto.password);
-        return await this.userRepository.save({
+        const user =  await this.userRepository.create({
             ...createUserDto,
             password: hashedPassword,
         });
+        return await this.userRepository.save(user);
     }
 
     public async fundOne(id: string): Promise<User | null>{
