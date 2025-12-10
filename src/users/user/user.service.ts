@@ -26,7 +26,7 @@ export class UserService {
         return await this.userRepository.save(user);
     }
 
-    public async fundOne(id: string): Promise<User | null>{
+    public async findOne(id: string): Promise<User | null>{
         return await this.userRepository.findOneBy({id});
     }
 }
