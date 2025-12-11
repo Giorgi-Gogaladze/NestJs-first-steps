@@ -25,7 +25,10 @@ import { AuthGuard } from "./auth.guard";
             }),
         }),
     ],
-    providers: [PasswordService, UserService, AuthService, AuthGuard],
+    providers: [PasswordService, UserService, AuthService, AuthGuard, {
+        provide: 'AP_GUARD',
+        useClass: AuthGuard,
+    }],
     controllers: [AuthController],
 })
 
